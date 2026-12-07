@@ -1,97 +1,315 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerencia de Transporte Sostenible</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerencia de Transporte y Movilidad Sostenible</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
-    <!-- Contenedor Principal -->
-    <div class="app-container">
-
-        <!-- Barra de Búsqueda Superior -->
-        <header class="search-header">
-            <div class="search-bar" id="searchBar">
-                <span class="search-icon">🔍</span>
-                <input type="text" placeholder="¿A dónde quieres ir hoy?" readonly>
-            </div>
-            <!-- Vista expandida de búsqueda (se activa al hacer click) -->
-            <div class="search-expanded" style="display: none;">
-                <input type="text" placeholder="Origen: Mi ubicación actual">
-                <input type="text" placeholder="Destino: ¿A dónde?">
-            </div>
-        </header>
-
-        <!-- Segmentos de Transporte -->
-        <section class="transport-segments">
-            <div class="segment active" data-type="vehicle">
-                <div class="diamond-icon">🚗</div>
-                <span>Con vehículo</span>
-                <span class="star-icon">⭐</span> <!-- Recomendado -->
-            </div>
-            <div class="segment" data-type="no-vehicle">
-                <div class="diamond-icon">🚲</div>
-                <span>Sin vehículo</span>
-            </div>
-            <div class="segment" data-type="delivery">
-                <div class="diamond-icon">📦</div>
-                <span>Delivery</span>
-            </div>
-        </section>
-
-        <!-- Área del Mapa -->
-        <section class="map-container">
-            <img src="https://i.imgur.com/q8u31yJ.png" alt="Mapa de rutas" class="map-placeholder">
-            <!-- Capa de superposición de carga (simulada) -->
-            <div class="loading-overlay" style="display: none;">
-                <div class="spinner"></div>
-                <p>Calculando la mejor ruta...</p>
-            </div>
-        </section>
-
-        <!-- Sección de Rutas Inválidas -->
-        <section class="invalid-routes">
-            <h3>⚠️ Rutas inválidas</h3>
-            <ul id="routesList">
-                <!-- Contenido dinámico según el segmento seleccionado -->
-                <li class="vehicle-alert">
-                    <strong>Av. Principal</strong> - Corte por mantenimiento hasta 18:00h.
-                </li>
-                <li class="no-vehicle-alert" style="display: none;">
-                    <strong>Ciclovía Calle 10</strong> - Bloqueada por manifestación.
-                </li>
-                <li class="delivery-alert" style="display: none;">
-                    <strong>Calle 50</strong> - Acceso restringido para carga pesada.
-                </li>
-            </ul>
-        </section>
-
-        <!-- Botones de Acción Flotantes -->
-        <div class="floating-actions">
-            <button class="btn-primary" id="btnStartTrip">Iniciar Viaje</button>
-            <button class="btn-voice" id="btnVoiceCommand">🎤</button>
-        </div>
-
-        <!-- Pop-up de información de accesibilidad -->
-        <div class="popup-overlay" style="display: none;" id="accessibilityPopup">
-            <div class="popup-content">
-                <h3>♿ Información de Accesibilidad</h3>
-                <p>El destino cuenta con rampas y ascensores operativos.</p>
-                <button class="btn-close-popup">Entendido</button>
-            </div>
-        </div>
-        
-        <!-- Opción de modo un solo uso -->
-        <div class="single-use-mode">
-            <label>
-                <input type="checkbox" id="chkSingleUse"> Modo de un solo uso (Borrar datos al finalizar)
-            </label>
-        </div>
-
+  <div class="app-shell">
+    <!-- Barra de control superior: Modo de vista y privacidad de un solo uso -->
+    <div class="top-utility-bar">
+      <div class="view-switcher" role="group" aria-label="Cambiar vista">
+        <button type="button" class="view-btn active" data-view="auto">Auto</button>
+        <button type="button" class="view-btn" data-view="mobile">Móvil</button>
+        <button type="button" class="view-btn" data-view="desktop">Web</button>
+      </div>
+      <div class="utility-actions">
+        <button type="button" class="btn-voice-mini" id="btnVoice" aria-label="Modo manos ocupadas por voz">
+          <span>🎤</span>
+          <span class="voice-label">Voz</span>
+        </button>
+        <button type="button" class="btn-single-use" id="btnSingleUse" aria-pressed="false">
+          <span>🧹</span>
+          <span>Un solo uso</span>
+        </button>
+      </div>
     </div>
 
-    <script src="script.js"></script>
+    <!-- Barra de búsqueda superior: empieza en "¿A dónde?" y al clic abre "De dónde" y "Hacia dónde" -->
+    <header class="search-section">
+      <button type="button" class="search-trigger" id="searchTrigger" aria-expanded="false">
+        <span class="search-icon">🔎</span>
+        <span class="search-trigger-text">¿A dónde?</span>
+        <span class="search-hint">Toca para elegir partida y destino</span>
+      </button>
+
+      <div class="search-route-box" id="searchRouteBox" hidden>
+        <div class="route-field">
+          <label for="inputOrigin">De dónde</label>
+          <input
+            type="text"
+            id="inputOrigin"
+            placeholder="Ej. Urb. Linda Vista o tu ubicación actual"
+          />
+        </div>
+        <div class="route-field">
+          <label for="inputDestination">Hacia dónde</label>
+          <input
+            type="text"
+            id="inputDestination"
+            placeholder="Ej. Estación Central, Centro Cívico, Parque..."
+          />
+        </div>
+        <div class="route-box-footer">
+          <button type="button" class="btn-apply-route" id="btnApplyRoute">Buscar ruta</button>
+          <button type="button" class="btn-collapse-route" id="btnCollapseRoute">Cerrar</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3 Segmentos principales con rombo sombreado al seleccionar -->
+    <section class="segments-section" aria-label="Tipos de viaje">
+      <div class="segments-grid" id="segmentsGrid">
+        <button type="button" class="segment-card active" data-segment="con-vehiculo">
+          <span class="diamond-frame" aria-hidden="true">
+            <span class="diamond-inner">🚗</span>
+          </span>
+          <span class="segment-title">Con vehículo</span>
+        </button>
+
+        <button type="button" class="segment-card" data-segment="sin-vehiculo">
+          <span class="diamond-frame" aria-hidden="true">
+            <span class="diamond-inner">🚶</span>
+          </span>
+          <span class="segment-title">Sin vehículo</span>
+        </button>
+
+        <button type="button" class="segment-card" data-segment="delivery">
+          <span class="diamond-frame" aria-hidden="true">
+            <span class="diamond-inner">📦</span>
+          </span>
+          <span class="segment-title">Delivery</span>
+        </button>
+      </div>
+
+      <!-- Debajo de los rombos: vehículos posibles del segmento + estrellita del recomendado -->
+      <div class="vehicles-panel" id="vehiclesPanel">
+        <div class="vehicles-header">
+          <span class="vehicles-heading">Opciones disponibles para este viaje</span>
+          <span class="recommendation-badge" id="recommendationBadge">
+            <span class="star-icon">⭐</span>
+            <span id="recommendedVehicleText">Recomendado: Scooter eléctrico</span>
+          </span>
+        </div>
+
+        <div class="vehicles-list" id="vehiclesList" role="radiogroup" aria-label="Vehículos posibles">
+          <!-- Se rellena dinámicamente según el segmento -->
+        </div>
+
+        <p class="recommendation-reason" id="recommendationReason">
+          Ideal por distancia corta-media, menor tiempo en tráfico y bajo costo.
+        </p>
+      </div>
+    </section>
+
+    <!-- Cuerpo principal: Mapa con rutas de colores + panel lateral/inferior -->
+    <main class="main-content">
+      <section class="map-section" aria-label="Mapa de rutas">
+        <div class="map-canvas" id="mapCanvas">
+          <svg class="map-svg" viewBox="0 0 800 440" role="img" aria-label="Mapa con ruta recomendada en dorado y rutas bloqueadas en rojo">
+            <rect x="0" y="0" width="800" height="440" fill="#F4FBF0" />
+            <rect x="55" y="45" width="165" height="100" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+            <rect x="260" y="45" width="185" height="100" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+            <rect x="485" y="45" width="255" height="100" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+            <rect x="55" y="185" width="165" height="110" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+            <rect x="260" y="185" width="185" height="110" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+            <rect x="485" y="185" width="255" height="110" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+            <rect x="55" y="330" width="290" height="75" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+            <rect x="385" y="330" width="355" height="75" rx="12" fill="#FFFFFF" stroke="#D9EBC9" stroke-width="2" />
+
+            <path d="M 35 165 L 765 165" stroke="#DDE5D8" stroke-width="14" stroke-linecap="round" />
+            <path d="M 35 312 L 765 312" stroke="#DDE5D8" stroke-width="14" stroke-linecap="round" />
+            <path d="M 240 25 L 240 420" stroke="#DDE5D8" stroke-width="14" stroke-linecap="round" />
+            <path d="M 465 25 L 465 420" stroke="#DDE5D8" stroke-width="14" stroke-linecap="round" />
+
+            <path
+              id="routeAltGreen"
+              d="M 110 375 L 240 375 L 240 165 L 465 165 L 465 85 L 680 85"
+              fill="none"
+              stroke="#4CAF50"
+              stroke-width="7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.7"
+            />
+
+            <path
+              id="routeAltBlue"
+              d="M 110 375 L 110 165 L 240 165 L 240 85 L 465 85"
+              fill="none"
+              stroke="#29B6F6"
+              stroke-width="6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.65"
+            />
+
+            <g class="blocked-routes">
+              <path
+                d="M 240 312 L 465 312"
+                fill="none"
+                stroke="#E53935"
+                stroke-width="8"
+                stroke-linecap="round"
+                stroke-dasharray="14 8"
+              />
+              <path
+                d="M 465 165 L 465 312"
+                fill="none"
+                stroke="#E53935"
+                stroke-width="8"
+                stroke-linecap="round"
+                stroke-dasharray="14 8"
+              />
+              <circle cx="352" cy="312" r="14" fill="#E53935" stroke="#FFFFFF" stroke-width="2.5" />
+              <text x="352" y="317" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="bold">!</text>
+
+              <circle cx="465" cy="238" r="14" fill="#E53935" stroke="#FFFFFF" stroke-width="2.5" />
+              <text x="465" y="243" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="bold">✕</text>
+            </g>
+
+            <g class="recommended-route">
+              <path
+                id="routeGold"
+                d="M 110 375 L 365 375 L 365 238 L 585 238 L 585 85 L 680 85"
+                fill="none"
+                stroke="#F4B400"
+                stroke-width="11"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M 110 375 L 365 375 L 365 238 L 585 238 L 585 85 L 680 85"
+                fill="none"
+                stroke="#FFE066"
+                stroke-width="4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <g class="pin-origin">
+              <circle cx="110" cy="375" r="13" fill="#141414" stroke="#FFFFFF" stroke-width="3" />
+              <text x="110" y="353" text-anchor="middle" fill="#141414" font-size="13" font-weight="700">Partida</text>
+            </g>
+
+            <g class="pin-destination">
+              <circle cx="680" cy="85" r="14" fill="#8CD957" stroke="#141414" stroke-width="3" />
+              <text x="680" y="62" text-anchor="middle" fill="#141414" font-size="13" font-weight="700">Destino</text>
+            </g>
+          </svg>
+
+          <div class="map-legend">
+            <div class="legend-item">
+              <span class="swatch swatch-gold"></span>
+              <span>Ruta recomendada</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch swatch-red"></span>
+              <span>Bloqueada / falla</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch swatch-green"></span>
+              <span>Alternativa</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-controls">
+          <button type="button" class="btn-action-main" id="btnStartJourney">
+            Iniciar viaje
+          </button>
+          <button type="button" class="btn-action-secondary" id="btnIgnoreSuggestions">
+            Seguir viaje sin sugerencias
+          </button>
+          <button type="button" class="btn-action-inclusive" id="btnInclusiveInfo">
+            ♿ Sistema inclusivo
+          </button>
+        </div>
+
+        <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+          Ruta lista: te mostramos la opción recomendada en dorado y las vías bloqueadas en rojo.
+        </div>
+      </section>
+
+      <aside class="invalid-routes-section" aria-label="Rutas inválidas">
+        <div class="section-header-row">
+          <h2>Rutas inválidas</h2>
+          <span class="zone-tag">Tu zona</span>
+        </div>
+        <p class="section-subtitle">
+          Calles y avenidas cerradas por mantenimiento o choques según el segmento elegido:
+        </p>
+
+        <ul class="invalid-routes-list" id="invalidRoutesList"></ul>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Pop-up de cargando al presionar un botón de acción -->
+  <div class="modal-backdrop" id="loadingModal" hidden>
+    <div class="loading-card" role="dialog" aria-modal="true" aria-labelledby="loadingTitle">
+      <div class="loader-ring" aria-hidden="true"></div>
+      <h3 id="loadingTitle">Cargando...</h3>
+      <p id="loadingMessage">Actualizando información de movilidad para tu ruta.</p>
+    </div>
+  </div>
+
+  <!-- Pop-up de Sistema Inclusivo del destino -->
+  <div class="modal-backdrop" id="inclusiveModal" hidden>
+    <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="inclusiveTitle">
+      <div class="info-card-header">
+        <h3 id="inclusiveTitle">♿ Sistema inclusivo del destino</h3>
+        <button type="button" class="btn-close-modal" data-close-modal="inclusiveModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="info-lead" id="inclusiveDestinationLabel">Destino: Estación / Punto seleccionado</p>
+      <ul class="inclusive-features-list" id="inclusiveFeaturesList">
+        <li><strong>Ascensores:</strong> Operativos en acceso principal y nivel de andén.</li>
+        <li><strong>Escaleras mecánicas:</strong> Activas en ambos sentidos con señalización táctil.</li>
+        <li><strong>Rampas y veredas:</strong> Pendiente accesible sin desniveles bruscos.</li>
+      </ul>
+      <button type="button" class="btn-action-main full-width" data-close-modal="inclusiveModal">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Pop-up de Modo Manos Ocupadas por Voz -->
+  <div class="modal-backdrop" id="voiceModal" hidden>
+    <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="voiceTitle">
+      <div class="info-card-header">
+        <h3 id="voiceTitle">🎤 Modo manos ocupadas por voz</h3>
+        <button type="button" class="btn-close-modal" data-close-modal="voiceModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="info-lead">Micrófono activo. Puedes decir comandos claros sin tocar la pantalla:</p>
+      <div class="voice-commands-chips">
+        <button type="button" class="voice-cmd-chip" data-cmd="buscar">“Buscar destino”</button>
+        <button type="button" class="voice-cmd-chip" data-cmd="seguir">“Seguir sin sugerencias”</button>
+        <button type="button" class="voice-cmd-chip" data-cmd="inclusivo">“Ver accesibilidad”</button>
+      </div>
+      <p class="voice-feedback" id="voiceFeedback">Escuchando comando...</p>
+    </div>
+  </div>
+
+  <!-- Pop-up de Modo de Un Solo Uso -->
+  <div class="modal-backdrop" id="singleUseModal" hidden>
+    <div class="info-card" role="dialog" aria-modal="true" aria-labelledby="singleUseTitle">
+      <div class="info-card-header">
+        <h3 id="singleUseTitle">🧹 Modo de un solo uso</h3>
+        <button type="button" class="btn-close-modal" data-close-modal="singleUseModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="info-lead">
+        Al activar este modo, tu ubicación actual y los datos sensibles de pago se eliminarán automáticamente al terminar o limpiar el viaje.
+      </p>
+      <div class="modal-actions-row">
+        <button type="button" class="btn-action-main" id="btnConfirmSingleUse">Activar y limpiar datos</button>
+        <button type="button" class="btn-action-secondary" data-close-modal="singleUseModal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
 </body>
 </html>
