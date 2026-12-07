@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerencia de Transporte Sostenible</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Contenedor Principal -->
+    <div class="app-container">
+
+        <!-- Barra de Búsqueda Superior -->
+        <header class="search-header">
+            <div class="search-bar" id="searchBar">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="¿A dónde quieres ir hoy?" readonly>
+            </div>
+            <!-- Vista expandida de búsqueda (se activa al hacer click) -->
+            <div class="search-expanded" style="display: none;">
+                <input type="text" placeholder="Origen: Mi ubicación actual">
+                <input type="text" placeholder="Destino: ¿A dónde?">
+            </div>
+        </header>
+
+        <!-- Segmentos de Transporte -->
+        <section class="transport-segments">
+            <div class="segment active" data-type="vehicle">
+                <div class="diamond-icon">🚗</div>
+                <span>Con vehículo</span>
+                <span class="star-icon">⭐</span> <!-- Recomendado -->
+            </div>
+            <div class="segment" data-type="no-vehicle">
+                <div class="diamond-icon">🚲</div>
+                <span>Sin vehículo</span>
+            </div>
+            <div class="segment" data-type="delivery">
+                <div class="diamond-icon">📦</div>
+                <span>Delivery</span>
+            </div>
+        </section>
+
+        <!-- Área del Mapa -->
+        <section class="map-container">
+            <img src="https://i.imgur.com/q8u31yJ.png" alt="Mapa de rutas" class="map-placeholder">
+            <!-- Capa de superposición de carga (simulada) -->
+            <div class="loading-overlay" style="display: none;">
+                <div class="spinner"></div>
+                <p>Calculando la mejor ruta...</p>
+            </div>
+        </section>
+
+        <!-- Sección de Rutas Inválidas -->
+        <section class="invalid-routes">
+            <h3>⚠️ Rutas inválidas</h3>
+            <ul id="routesList">
+                <!-- Contenido dinámico según el segmento seleccionado -->
+                <li class="vehicle-alert">
+                    <strong>Av. Principal</strong> - Corte por mantenimiento hasta 18:00h.
+                </li>
+                <li class="no-vehicle-alert" style="display: none;">
+                    <strong>Ciclovía Calle 10</strong> - Bloqueada por manifestación.
+                </li>
+                <li class="delivery-alert" style="display: none;">
+                    <strong>Calle 50</strong> - Acceso restringido para carga pesada.
+                </li>
+            </ul>
+        </section>
+
+        <!-- Botones de Acción Flotantes -->
+        <div class="floating-actions">
+            <button class="btn-primary" id="btnStartTrip">Iniciar Viaje</button>
+            <button class="btn-voice" id="btnVoiceCommand">🎤</button>
+        </div>
+
+        <!-- Pop-up de información de accesibilidad -->
+        <div class="popup-overlay" style="display: none;" id="accessibilityPopup">
+            <div class="popup-content">
+                <h3>♿ Información de Accesibilidad</h3>
+                <p>El destino cuenta con rampas y ascensores operativos.</p>
+                <button class="btn-close-popup">Entendido</button>
+            </div>
+        </div>
+        
+        <!-- Opción de modo un solo uso -->
+        <div class="single-use-mode">
+            <label>
+                <input type="checkbox" id="chkSingleUse"> Modo de un solo uso (Borrar datos al finalizar)
+            </label>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
